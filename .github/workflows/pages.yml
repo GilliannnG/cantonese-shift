@@ -1,0 +1,43 @@
+name: Publish Cantonese Assistant
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+      - name: Prepare complete static app
+        if: ${{ hashFiles('web/index.html') == '' }}
+        run: |
+          python3 migrate.py
+      - name: Validate static app
+        run: |
+          test -f web/index.html
+          test -f web/sw.js
+          test -f web/audio/126.m4a
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Upload website
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: web
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
