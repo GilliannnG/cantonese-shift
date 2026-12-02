@@ -2,9 +2,9 @@
 
 香港麦当劳兼职粤语练习：127 条词句、粤拼、普通话解释、点读音频、慢速播放和学习记录。
 
-完整源码保存在 `web/`：包含 `index.html`、JavaScript、CSS、词库、127 段音频、图片和离线缓存脚本。GitHub Actions 自动发布到 GitHub Pages。
+网站包含 `index.html`、JavaScript、CSS、词库、127 段音频、图片和离线缓存脚本。GitHub Actions 使用只读源码权限发布到 GitHub Pages，不向仓库自动推送。
 
-第一次发布时，`migrate.py` 从既有公开站点复制全部文件并提交到本仓库。完成后，后续发布直接使用 `web/`，不再依赖旧站。
+第一次发布时，`migrate.py` 从既有公开站点复制全部文件。完整源码备份同时发布在新网站的 `source.zip` 路径，可下载保存；后续构建优先读取新站备份。网站浏览和听音完全由 GitHub Pages 提供，不请求原站。
 
 ## 在 iPhone 使用
 
@@ -12,7 +12,7 @@
 
 ## 更新与发布
 
-修改 `web/` 并提交到 `main`，工作流会自动发布。网站入口使用相对路径，兼容 GitHub Pages 项目子目录。
+需要修改时，下载 `https://gilliannng.github.io/cantonese-shift/source.zip` 并解压到本仓库的 `web/` 目录。修改后提交到 `main`，工作流会直接发布 `web/`。网站入口使用相对路径，兼容 GitHub Pages 项目子目录。
 
 ## 内容说明
 
