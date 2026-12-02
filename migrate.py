@@ -3,6 +3,7 @@ import concurrent.futures
 import io
 import json
 import pathlib
+import re
 import urllib.request
 import zipfile
 
@@ -46,6 +47,16 @@ if not (target / 'index.html').exists():
     with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
         list(pool.map(download, files))
 assert 'asuka-banner-v2.png' in (target / 'index.html').read_text()
+# Do not carry the former host's injected browser challenge into GitHub Pages.
+html_path = target / 'index.html'
+html = html_path.read_text()
+html = re.sub(r'<script\b[^>]*>.*?</script>',
+              lambda match: '' if '__CF$cv$params' in match.group(0) or '/cdn-cgi/challenge-platform/' in match.group(0) else match.group(0),
+              html, flags=re.DOTALL | re.IGNORECASE)
+html_path.write_text(html)
+worker = target / 'sw.js'
+worker.write_text(worker.read_text().replace("const CACHE = 'canto-iphone-v2-library127-banner';",
+                                           "const CACHE = 'canto-iphone-v3-githubpages';"))
 (target / '.nojekyll').touch()
 with zipfile.ZipFile(target / 'source.zip', 'w', zipfile.ZIP_DEFLATED) as archive:
     for file in target.rglob('*'):
