@@ -1,12 +1,28 @@
 """One-time copy of the existing public static app into this repository."""
 import concurrent.futures
+import io
 import json
 import pathlib
 import urllib.request
+import zipfile
 
 origin = 'https://canto-shift-yiang-1202.g1713715863.chatgpt.site/'
 target = pathlib.Path('web')
 target.mkdir(exist_ok=True)
+
+# Later deployments use the complete backup on the new Pages host.
+# The first deployment falls back to the already-public original app.
+backup = 'https://gilliannng.github.io/cantonese-shift/source.zip'
+try:
+    with urllib.request.urlopen(backup, timeout=30) as response:
+        archive = zipfile.ZipFile(io.BytesIO(response.read()))
+    for name in archive.namelist():
+        destination = (target / name).resolve()
+        if not destination.is_relative_to(target.resolve()):
+            raise ValueError('Unsafe archive member')
+    archive.extractall(target)
+except (OSError, ValueError, zipfile.BadZipFile):
+    pass
 
 def download(path):
     destination = target / path
@@ -18,15 +34,21 @@ def download(path):
         raise RuntimeError('Invalid audio: ' + path)
     destination.write_bytes(body)
 
-download('phrases.json')
+if not (target / 'index.html').exists():
+    download('phrases.json')
 phrases = json.loads((target / 'phrases.json').read_text())
 assert len(phrases) == 127, 'Unexpected library version'
 files = ['index.html', 'app.js', 'theme.css', 'pwa.js', 'sw.js', 'manifest.webmanifest',
          'assets/asuka-banner-v2.png', 'assets/eva-badges-2026.png',
          'assets/icon-180.png', 'assets/icon-192.png', 'assets/icon-512.png']
 files += [f'audio/{i}.m4a' for i in range(len(phrases))]
-with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
-    list(pool.map(download, files))
+if not (target / 'index.html').exists():
+    with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
+        list(pool.map(download, files))
 assert 'asuka-banner-v2.png' in (target / 'index.html').read_text()
 (target / '.nojekyll').touch()
+with zipfile.ZipFile(target / 'source.zip', 'w', zipfile.ZIP_DEFLATED) as archive:
+    for file in target.rglob('*'):
+        if file.is_file() and file.name != 'source.zip':
+            archive.write(file, file.relative_to(target))
 print(f'Migrated {len(phrases)} phrases and {len(files) + 1} static files.')
