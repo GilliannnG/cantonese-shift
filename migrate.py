@@ -4,6 +4,7 @@ import io
 import json
 import pathlib
 import re
+import shutil
 import urllib.request
 import zipfile
 
@@ -46,17 +47,23 @@ files += [f'audio/{i}.m4a' for i in range(len(phrases))]
 if not (target / 'index.html').exists():
     with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
         list(pool.map(download, files))
-assert 'asuka-banner-v2.png' in (target / 'index.html').read_text()
+assert 'asuka-banner-v' in (target / 'index.html').read_text()
 # Do not carry the former host's injected browser challenge into GitHub Pages.
 html_path = target / 'index.html'
 html = html_path.read_text()
 html = re.sub(r'<script\b[^>]*>.*?</script>',
               lambda match: '' if '__CF$cv$params' in match.group(0) or '/cdn-cgi/challenge-platform/' in match.group(0) else match.group(0),
               html, flags=re.DOTALL | re.IGNORECASE)
+replacement = pathlib.Path('overrides/asuka-banner-v3.png')
+if replacement.is_file():
+    shutil.copyfile(replacement, target / 'assets/asuka-banner-v3.png')
+    html = html.replace('asuka-banner-v2.png', 'asuka-banner-v3.png')
+    (target / 'assets/asuka-banner-v2.png').unlink(missing_ok=True)
 html_path.write_text(html)
 worker = target / 'sw.js'
-worker.write_text(worker.read_text().replace("const CACHE = 'canto-iphone-v2-library127-banner';",
-                                           "const CACHE = 'canto-iphone-v3-githubpages';"))
+worker_text = worker.read_text().replace('asuka-banner-v2.png', 'asuka-banner-v3.png')
+worker_text = re.sub(r"const CACHE = '[^']+';", "const CACHE = 'canto-iphone-v4-hands-fixed';", worker_text, count=1)
+worker.write_text(worker_text)
 (target / '.nojekyll').touch()
 with zipfile.ZipFile(target / 'source.zip', 'w', zipfile.ZIP_DEFLATED) as archive:
     for file in target.rglob('*'):
