@@ -64,6 +64,12 @@ worker = target / 'sw.js'
 worker_text = worker.read_text().replace('asuka-banner-v2.png', 'asuka-banner-v3.png')
 worker_text = re.sub(r"const CACHE = '[^']+';", "const CACHE = 'canto-iphone-v4-hands-fixed';", worker_text, count=1)
 worker.write_text(worker_text)
+# Reviewed source overrides are applied after restoring the previous complete app.
+for source in pathlib.Path('overrides/web').rglob('*'):
+    if source.is_file():
+        destination = target / source.relative_to('overrides/web')
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source, destination)
 (target / '.nojekyll').touch()
 with zipfile.ZipFile(target / 'source.zip', 'w', zipfile.ZIP_DEFLATED) as archive:
     for file in target.rglob('*'):
