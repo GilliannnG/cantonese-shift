@@ -23,3 +23,10 @@ test('HTML-like text stays plain data and unknown fields are discarded',()=>{
  const entry=note('unsafe','<img src=x onerror=alert(1)>',{admin:true,category:'厨房'});
  assert.equal(entry.text,'<img src=x onerror=alert(1)>');assert.equal(Object.hasOwn(entry,'admin'),false);
 });
+
+test('candidate provenance survives backup and cannot certify itself as reviewed',()=>{
+ const entry=note('source','可唔可以講多次？',{origin:{source:'library',sourceId:'builtin-34',query:'请对方再说一次',reviewStatus:'verified'}});
+ assert.equal(entry.origin.reviewStatus,'unreviewed');
+ const restored=store.backup({format:'canto-personal-backup',version:1,entries:[entry]});
+ assert.equal(restored.entries[0].origin.sourceId,'builtin-34');
+});

@@ -20,9 +20,11 @@
     $('captureLabel').textContent=batch?'一次粘贴多句，每行一句':next==='request'?'用普通话写下你想说的话':'记下听到的粤语';
     $('captureText').placeholder=batch?'呢個走冰\n唔該等一陣\n或者：粤语原句 | 普通话意思':next==='request'?'例如：请问需要袋子吗？':'例如：呢個走冰';
     $('captureHelp').textContent=batch?'最多 100 行。可用「原句 | 意思」，也可以只写原句；重复句会跳过。':next==='request'?'先保存为「待转粤语」。当前版本不会自动翻译或补粤拼，之后可编辑补全。':'只填这一栏就能保存；如果只记得近似读音，可在补充信息中标记。';
+    $('captureGenerate').hidden=next!=='request';
     $('optionalSingle').hidden=batch;$('captureKind').value=next==='request'?'request':'phrase';
   }
   function open(next='phrase',id=null){
+    if(next==='request'&&!id&&window.CantoAsk){CantoAsk.open();return;}
     if(loadError){message(loadError);return;}
     $('captureForm').reset();$('captureDetails').open=false;$('captureError').textContent='';editing=id;
     const item=entries.find(e=>e.id===id);
@@ -46,7 +48,7 @@
         const incoming=lines.map(line=>{const at=line.indexOf('|');return store.entry({id:uuid(),kind:'phrase',text:at<0?line:line.slice(0,at),meaning:at<0?'':line.slice(at+1),category,createdAt:now,updatedAt:now});});
         const result=store.merge(entries,incoming);save(result.entries);added=result.added;skipped=result.skipped;
       }else{
-        const item=store.entry({id:editing||uuid(),kind:$('captureKind').value,text,meaning:$('captureMeaning').value,jyutping:$('captureJp').value,category,note:$('captureNote').value,createdAt:previous?.createdAt||now,updatedAt:now});
+        const item=store.entry({id:editing||uuid(),kind:$('captureKind').value,text,meaning:$('captureMeaning').value,jyutping:$('captureJp').value,category,note:$('captureNote').value,createdAt:previous?.createdAt||now,updatedAt:now,...(previous?.origin?{origin:previous.origin}:{})});
         const duplicate=entries.find(e=>e.id!==editing&&store.fingerprint(e)===store.fingerprint(item));
         if(duplicate)throw Error('这句话已经记过了，可以在「我的词库」中搜索并编辑。');
         save(editing?entries.map(e=>e.id===editing?item:e):[...entries,item]);added=editing?0:1;
@@ -55,6 +57,7 @@
       message(editing?'已保存修改。':`已保存 ${added} 句${skipped?`，跳过 ${skipped} 条重复记录`:''}。仅存于当前设备，记得导出备份。`);
     } catch(error){$('captureError').textContent=error.message;}
   };
+  $('captureGenerate').onclick=()=>{const text=$('captureText').value.trim();if(!text){$('captureError').textContent='先写下你想表达的话。';return;}$('capture').close();CantoAsk.open(text,editing);};
   $('captureLookup').onclick=()=>{
     const query=$('captureText').value.trim();if(!query){$('captureError').textContent='先输入想查的词或一句话。';return;}
     $('capture').close();window.dispatchEvent(new CustomEvent('canto-search',{detail:query}));
@@ -103,6 +106,16 @@
     try {const id=deleting;save(entries.filter(e=>e.id!==id));$('deleteNote').close();window.dispatchEvent(new CustomEvent('canto-note-deleted',{detail:id}));message('已删除这句话。');}
     catch(error){$('deleteError').textContent=error.message;}
   };
-  window.CantoNotebook={get entries(){return entries.slice();},open,remove,get error(){return loadError;}};
+  function addCandidate(candidate,origin,replaceId=null){
+    const previous=entries.find(e=>e.id===replaceId&&e.kind==='request');
+    const now=new Date().toISOString();
+    const item=store.entry({id:previous?.id||uuid(),kind:'phrase',text:candidate.cantonese,meaning:candidate.meaning,jyutping:candidate.jyutping,category:candidate.scenario,note:candidate.explanation||'',createdAt:previous?.createdAt||now,updatedAt:now,origin});
+    const duplicate=entries.find(e=>e.id!==item.id&&store.fingerprint(e)===store.fingerprint(item));
+    if(duplicate)throw Error('这句话已在你的词库里，可搜索后编辑。');
+    save(previous?entries.map(e=>e.id===item.id?item:e):[...entries,item]);
+    message('已存到我的词库，并保留来源；词句和读音仍待核对。');
+    window.dispatchEvent(new Event('canto-show-personal'));return item.id;
+  }
+  window.CantoNotebook={addCandidate,get entries(){return entries.slice();},open,remove,get error(){return loadError;}};
   if(loadError)message(loadError);
 })();

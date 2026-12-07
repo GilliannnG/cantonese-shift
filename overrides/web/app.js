@@ -9,7 +9,9 @@ const searchCharacters={'魚':'鱼','麥':'麦','雞':'鸡','樂':'乐','雙':'�
 function normalize(s){return s.toLowerCase().replace(/\s+/g,' ').replace(/[\u3400-\u9fff]/g,c=>{if(searchCharacters[c])return searchCharacters[c];const i=traditional.indexOf(c);return i<0?c:simplified[i]})}
 function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function allRows(){return [...phrases.map((p,id)=>({p,id})),...CantoNotebook.entries.map(note=>({id:note.id,note,p:[note.category,note.text,note.jyutping,note.meaning,note.note,false]}))];}
-function rowFor(id){return allRows().find(row=>row.id===id);}
+let previewRow=null;
+function rowFor(id){return id==='preview'?previewRow:allRows().find(row=>row.id===id);}
+function clipFor(row){if(!row)return null;if(!row.note)return row.id;const match=/^builtin-(\d+)$/.exec(row.note.origin?.sourceId||'');const id=match?Number(match[1]):null;return id!==null&&phrases[id]?.[1]===row.p[1]&&phrases[id]?.[2]===row.p[2]?id:null;}
 function validProgress(){const keys=new Set(allRows().map(row=>row.id));saved=new Set([...saved].filter(id=>keys.has(id)));done=new Set([...done].filter(id=>keys.has(id)));}
 function persist(){try{localStorage.setItem('canto-saved',JSON.stringify([...saved]));localStorage.setItem('canto-done',JSON.stringify([...done]));}catch{$('nowStatus').textContent='浏览器未允许保存记录，本次仍可练习。'}}
 const audio=new Audio();audio.preload='none';
@@ -23,7 +25,8 @@ function play(id,rate){
   halt();current=id;const token=playToken;
   const speed=rate||Number($('speed').value);
   $('nowTitle').textContent=row.p[1];$('replay').disabled=false;
-  if(row.note){
+  const clipId=clipFor(row);
+  if(row.note&&clipId===null){
     if(row.note.kind!=='phrase'){$('nowStatus').textContent='这条记录还需要整理成粤语原句，点「编辑」补充后再听。';return;}
     const voice=cantoneseVoice();
     if(!voice){$('nowStatus').textContent='设备没有可用的粤语声音；可在系统语音设置添加香港粤语后重开。';return;}
@@ -33,12 +36,12 @@ function play(id,rate){
     utterance.onerror=()=>{if(token===playToken){playbackState(false);$('nowStatus').textContent='设备粤语点读失败，请重试或检查系统语音。';utterance=null;}};
     $('nowStatus').textContent='准备设备粤语点读…';playbackState(true);synth.speak(utterance);return;
   }
-  audio.src=`audio/${id}.m4a`;audio.playbackRate=speed;audio.preservesPitch=true;
+  audio.src=`audio/${clipId}.m4a`;audio.playbackRate=speed;audio.preservesPitch=true;
   $('nowStatus').textContent='加载粤语合成音频…';playbackState(true);
   audio.play().then(()=>{if(token===playToken)$('nowStatus').textContent=`Sinji 合成音 · ${audio.playbackRate===1?'正常速':audio.playbackRate+' 倍速'} · 待审音`;}).catch(()=>{if(token===playToken){playbackState(false);$('nowStatus').textContent='音频未能播放，请点重播或检查网络。';}});
 }
-audio.addEventListener('ended',()=>{if(typeof current==='number'){playbackState(false);$('nowStatus').textContent='听完了，跟着读一遍吧。'}});
-audio.addEventListener('error',()=>{if(typeof current==='number'){playbackState(false);$('nowStatus').textContent='音频加载失败，请检查网络后重播。'}});
+audio.addEventListener('ended',()=>{if(current!==null&&clipFor(rowFor(current))!==null){playbackState(false);$('nowStatus').textContent='听完了，跟着读一遍吧。'}});
+audio.addEventListener('error',()=>{if(current!==null&&clipFor(rowFor(current))!==null){playbackState(false);$('nowStatus').textContent='音频加载失败，请检查网络后重播。'}});
 function stop(){halt();$('nowStatus').textContent='已停止，随时可以重播。'}
 function render(){
   const all=allRows();
@@ -63,7 +66,7 @@ function render(){
     const el=document.createElement('article');el.dataset.id=String(id);el.className='card'+(note?' personal':'')+(playing&&id===current?' playing':'');
     const canPlay=!note||note.kind==='phrase',h=p.map(escapeHTML);
     const state=note?({phrase:'个人记录 · 待核对',sound:'近似读音 · 待整理',request:'想学怎么说 · 待转粤语'})[note.kind]:'内置词条 · 粤拼、合成音待审校';
-    el.innerHTML=`<div class="card-top"><span class="category">${h[0]}${p[5]?' · 必备':''}</span><button class="star ${saved.has(id)?'saved':''}" aria-label="${saved.has(id)?'取消收藏':'收藏'}：${h[1]}" aria-pressed="${saved.has(id)}">${saved.has(id)?'★':'☆'}</button></div>${canPlay?`<button class="phrase" aria-label="播放粤语：${h[1]}">${h[1]}</button>`:`<div class="phrase plain-phrase">${h[1]}</div>`}<div class="jp" ${$('showJp').checked?'':'hidden'}>${h[2]||(note?'粤拼待补充':'')}</div><p class="meaning">${h[3]||(note?'意思可以以后再补':'')}</p><p class="hint">${h[4]}</p><p class="review-label">${state}${note&&canPlay?' · 设备粤语合成音':''}</p><div class="card-bottom"><div>${canPlay?`<button class="play" aria-label="播放：${h[1]}">▶ ${note?'设备点读':'听粤语'}</button><button class="slow" aria-label="慢速播放：${h[1]}">慢速</button>`:''}</div><button class="learn ${done.has(id)?'done':''}" aria-pressed="${done.has(id)}">${done.has(id)?'✓ 已学会':'标记学会'}</button></div>${note?'<div class="note-actions"><button class="edit-note">编辑</button><button class="delete-note">删除</button></div>':''}`;
+    el.innerHTML=`<div class="card-top"><span class="category">${h[0]}${p[5]?' · 必备':''}</span><button class="star ${saved.has(id)?'saved':''}" aria-label="${saved.has(id)?'取消收藏':'收藏'}：${h[1]}" aria-pressed="${saved.has(id)}">${saved.has(id)?'★':'☆'}</button></div>${canPlay?`<button class="phrase" aria-label="播放粤语：${h[1]}">${h[1]}</button>`:`<div class="phrase plain-phrase">${h[1]}</div>`}<div class="jp" ${$('showJp').checked?'':'hidden'}>${h[2]||(note?'粤拼待补充':'')}</div><p class="meaning">${h[3]||(note?'意思可以以后再补':'')}</p><p class="hint">${h[4]}</p><p class="review-label">${note?.origin?`${note.origin.source==='ai'?'DeepSeek 生成':'内置词库保存'} · 待核对 · `:''}${state}${note&&canPlay?(clipFor({p,id,note})!==null?' · 内置 Sinji 合成音':' · 设备粤语合成音'):''}</p><div class="card-bottom"><div>${canPlay?`<button class="play" aria-label="播放：${h[1]}">▶ ${note?'设备点读':'听粤语'}</button><button class="slow" aria-label="慢速播放：${h[1]}">慢速</button>`:''}</div><button class="learn ${done.has(id)?'done':''}" aria-pressed="${done.has(id)}">${done.has(id)?'✓ 已学会':'标记学会'}</button></div>${note?'<div class="note-actions"><button class="edit-note">编辑</button><button class="delete-note">删除</button></div>':''}`;
     if(canPlay){el.querySelector('.phrase').onclick=el.querySelector('.play').onclick=()=>play(id);el.querySelector('.slow').onclick=()=>play(id,.65);}
     el.querySelector('.star').onclick=()=>{saved.has(id)?saved.delete(id):saved.add(id);persist();render()};
     el.querySelector('.learn').onclick=()=>{done.has(id)?done.delete(id):done.add(id);persist();render()};
@@ -82,9 +85,10 @@ function showPractice(){const id=practiceItems[practiceIndex];$('practiceCount')
 $('practiceOpen').onclick=()=>{stop();practiceItems=phrases.map((p,i)=>({p,i})).filter(x=>x.p[5]).sort(()=>Math.random()-.5).slice(0,10).map(x=>x.i);if(!practiceItems.length){$('nowStatus').textContent='语库还在加载，请稍后再试。';return;}practiceIndex=0;showPractice();$('practice').showModal()};
 $('reveal').onclick=()=>{const id=practiceItems[practiceIndex];$('practiceAnswer').innerHTML=`<strong>${escapeHTML(phrases[id][1])}</strong><div class="jp">${escapeHTML(phrases[id][2])}</div>`;$('practiceAnswer').hidden=false;$('reveal').hidden=true;$('practiceAgain').hidden=false;play(id)};
 $('practiceAgain').onclick=()=>play(practiceItems[practiceIndex]);$('next').onclick=()=>{stop();if(practiceIndex===practiceItems.length-1){$('practice').close();$('nowStatus').textContent=`完成 ${practiceItems.length} 句速练！记得标记已经学会的句子。`;return}practiceIndex++;showPractice()};
-$('guideOpen').onclick=()=>$('guide').showModal();document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{$(b.dataset.close).close();if(b.dataset.close==='practice')stop()});$('practice').addEventListener('cancel',stop);
+$('guideOpen').onclick=()=>$('guide').showModal();document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{$(b.dataset.close).close();if(b.dataset.close==='practice')stop()});$('practice').addEventListener('cancel',stop);$('askDialog').addEventListener('close',stop);$('askDialog').addEventListener('cancel',stop);
 document.querySelectorAll('.nav').forEach(b=>b.onclick=()=>showView(b.dataset.view));$('search').oninput=render;$('showJp').onchange=render;$('replay').onclick=()=>{if(current!==null)play(current)};$('stop').onclick=stop;
 $('speed').onchange=()=>{if(playing&&typeof current==='string'){play(current);return;}audio.playbackRate=Number($('speed').value);if(playing)$('nowStatus').textContent=`Sinji 合成音 · ${audio.playbackRate} 倍速 · 待审音`;};
+window.addEventListener('canto-preview',event=>{const candidate=event.detail;if(candidate.source==='library'){play(candidate.id);return;}previewRow={id:'preview',note:{kind:'phrase'},p:[candidate.scenario,candidate.cantonese,candidate.jyutping,candidate.meaning,candidate.explanation,false]};play('preview');});
 window.addEventListener('canto-notes-changed',()=>{if(current!==null&&!rowFor(current)){stop();current=null;$('replay').disabled=true;}render();});
 window.addEventListener('canto-show-personal',()=>{showView('personal');$('library').scrollIntoView({block:'start'});});
 window.addEventListener('canto-search',event=>{showView('all');$('search').value=event.detail;render();$('library').scrollIntoView({block:'start'});});

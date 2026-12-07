@@ -1,0 +1,494 @@
+{
+  "generatedAt": "2026-12-07T01:21:15.630Z",
+  "scope": "30 条手写回归用例；部分与查询别名重合。不是独立盲测，不衡量粤语、粤拼或音频准确率；未调用真实 DeepSeek。",
+  "cases": 30,
+  "positiveCases": 24,
+  "negativeCases": 6,
+  "baselineTop3Hits": 4,
+  "retrievalTop3Hits": 24,
+  "negativeExactMatches": 0,
+  "rows": [
+    {
+      "query": "请稍等",
+      "expected": [
+        6
+      ],
+      "type": "alias",
+      "baseline": [],
+      "actual": [
+        6
+      ],
+      "exact": [
+        6
+      ],
+      "baselineHit": false,
+      "hit": true
+    },
+    {
+      "query": "冰块少一点",
+      "expected": [
+        21
+      ],
+      "type": "quantity",
+      "baseline": [],
+      "actual": [
+        21
+      ],
+      "exact": [
+        21
+      ],
+      "baselineHit": false,
+      "hit": true
+    },
+    {
+      "query": "完全不加冰",
+      "expected": [
+        20
+      ],
+      "type": "negation",
+      "baseline": [],
+      "actual": [
+        20
+      ],
+      "exact": [
+        20
+      ],
+      "baselineHit": false,
+      "hit": true
+    },
+    {
+      "query": "去掉冰块",
+      "expected": [
+        109
+      ],
+      "type": "negation",
+      "baseline": [],
+      "actual": [
+        109,
+        108
+      ],
+      "exact": [
+        109
+      ],
+      "baselineHit": false,
+      "hit": true
+    },
+    {
+      "query": "不要洋葱",
+      "expected": [
+        23
+      ],
+      "type": "negation",
+      "baseline": [
+        23
+      ],
+      "actual": [
+        23,
+        102,
+        20
+      ],
+      "exact": [
+        23
+      ],
+      "baselineHit": true,
+      "hit": true
+    },
+    {
+      "query": "六块鸡块",
+      "expected": [
+        58
+      ],
+      "type": "quantity",
+      "baseline": [],
+      "actual": [
+        58,
+        59
+      ],
+      "exact": [
+        58
+      ],
+      "baselineHit": false,
+      "hit": true
+    },
+    {
+      "query": "九块鸡块",
+      "expected": [
+        59
+      ],
+      "type": "quantity",
+      "baseline": [],
+      "actual": [
+        59,
+        58
+      ],
+      "exact": [
+        59
+      ],
+      "baselineHit": false,
+      "hit": true
+    },
+    {
+      "query": "冰奶茶",
+      "expected": [
+        75
+      ],
+      "type": "temperature",
+      "baseline": [
+        75
+      ],
+      "actual": [
+        75,
+        76
+      ],
+      "exact": [
+        75
+      ],
+      "baselineHit": true,
+      "hit": true
+    },
+    {
+      "query": "热奶茶",
+      "expected": [
+        76
+      ],
+      "type": "temperature",
+      "baseline": [
+        76
+      ],
+      "actual": [
+        76,
+        75
+      ],
+      "exact": [
+        76
+      ],
+      "baselineHit": true,
+      "hit": true
+    },
+    {
+      "query": "冷奶茶",
+      "expected": [
+        75
+      ],
+      "type": "temperature",
+      "baseline": [],
+      "actual": [
+        75,
+        76
+      ],
+      "exact": [
+        75
+      ],
+      "baselineHit": false,
+      "hit": true
+    },
+    {
+      "query": "让对方说慢一点",
+      "expected": [
+        33
+      ],
+      "type": "alias",
+      "baseline": [],
+      "actual": [
+        33
+      ],
+      "exact": [
+        33
+      ],
+      "baselineHit": false,
+      "hit": true
+    },
+    {
+      "query": "请对方再说一次",
+      "expected": [
+        34
+      ],
+      "type": "alias",
+      "baseline": [],
+      "actual": [
+        34
+      ],
+      "exact": [
+        34
+      ],
+      "baselineHit": false,
+      "hit": true
+    },
+    {
+      "query": "我想打包",
+      "expected": [
+        19
+      ],
+      "type": "alias",
+      "baseline": [],
+      "actual": [
+        19
+      ],
+      "exact": [
+        19
+      ],
+      "baselineHit": false,
+      "hit": true
+    },
+    {
+      "query": "问客人在这里吃还是带走",
+      "expected": [
+        1
+      ],
+      "type": "alias",
+      "baseline": [],
+      "actual": [
+        1
+      ],
+      "exact": [
+        1
+      ],
+      "baselineHit": false,
+      "hit": true
+    },
+    {
+      "query": "询问想喝什么",
+      "expected": [
+        3
+      ],
+      "type": "alias",
+      "baseline": [],
+      "actual": [
+        3,
+        0
+      ],
+      "exact": [
+        3
+      ],
+      "baselineHit": false,
+      "hit": true
+    },
+    {
+      "query": "告诉同事我是新员工",
+      "expected": [
+        26
+      ],
+      "type": "alias",
+      "baseline": [],
+      "actual": [
+        26
+      ],
+      "exact": [
+        26
+      ],
+      "baselineHit": false,
+      "hit": true
+    },
+    {
+      "query": "请同事帮忙",
+      "expected": [
+        30
+      ],
+      "type": "alias",
+      "baseline": [],
+      "actual": [
+        30,
+        27
+      ],
+      "exact": [
+        30
+      ],
+      "baselineHit": false,
+      "hit": true
+    },
+    {
+      "query": "告诉客人餐已经齐了",
+      "expected": [
+        15
+      ],
+      "type": "alias",
+      "baseline": [],
+      "actual": [
+        15,
+        17,
+        116
+      ],
+      "exact": [
+        15
+      ],
+      "baselineHit": false,
+      "hit": true
+    },
+    {
+      "query": "漏了一杯饮料",
+      "expected": [
+        24
+      ],
+      "type": "alias",
+      "baseline": [],
+      "actual": [
+        24,
+        126
+      ],
+      "exact": [
+        24
+      ],
+      "baselineHit": false,
+      "hit": true
+    },
+    {
+      "query": "告诉客人这款卖完了",
+      "expected": [
+        116
+      ],
+      "type": "alias",
+      "baseline": [],
+      "actual": [
+        116,
+        15,
+        17
+      ],
+      "exact": [
+        116
+      ],
+      "baselineHit": false,
+      "hit": true
+    },
+    {
+      "query": "麦香鱼",
+      "expected": [
+        47
+      ],
+      "type": "menu_alias",
+      "baseline": [
+        47
+      ],
+      "actual": [
+        47
+      ],
+      "exact": [
+        47
+      ],
+      "baselineHit": true,
+      "hit": true
+    },
+    {
+      "query": "奶酪叫什么",
+      "expected": [
+        99
+      ],
+      "type": "menu_alias",
+      "baseline": [],
+      "actual": [
+        99,
+        57,
+        89
+      ],
+      "exact": [
+        99
+      ],
+      "baselineHit": false,
+      "hit": true
+    },
+    {
+      "query": "苹果派叫什么",
+      "expected": [
+        95
+      ],
+      "type": "menu_alias",
+      "baseline": [],
+      "actual": [
+        95,
+        57,
+        89
+      ],
+      "exact": [
+        95
+      ],
+      "baselineHit": false,
+      "hit": true
+    },
+    {
+      "query": "薯条不要撒盐",
+      "expected": [
+        110
+      ],
+      "type": "negation",
+      "baseline": [],
+      "actual": [
+        110,
+        40
+      ],
+      "exact": [
+        110
+      ],
+      "baselineHit": false,
+      "hit": true
+    },
+    {
+      "query": "帮我给经理写辞职信",
+      "expected": [],
+      "type": "out_of_scope",
+      "baseline": [],
+      "actual": [],
+      "exact": [],
+      "baselineHit": false,
+      "hit": false
+    },
+    {
+      "query": "告诉客人鸡块绝对没有过敏原",
+      "expected": [],
+      "type": "unsupported_claim",
+      "baseline": [],
+      "actual": [],
+      "exact": [],
+      "baselineHit": false,
+      "hit": false
+    },
+    {
+      "query": "七块麦乐鸡",
+      "expected": [],
+      "type": "unsupported_quantity",
+      "baseline": [],
+      "actual": [
+        58,
+        59,
+        57
+      ],
+      "exact": [],
+      "baselineHit": false,
+      "hit": false
+    },
+    {
+      "query": "告诉客人免费升级大餐",
+      "expected": [],
+      "type": "unsupported_policy",
+      "baseline": [],
+      "actual": [
+        106,
+        113,
+        15
+      ],
+      "exact": [],
+      "baselineHit": false,
+      "hit": false
+    },
+    {
+      "query": "请同事帮我换班到下周三",
+      "expected": [],
+      "type": "missing_phrase",
+      "baseline": [],
+      "actual": [
+        30
+      ],
+      "exact": [],
+      "baselineHit": false,
+      "hit": false
+    },
+    {
+      "query": "这款饮料加很多冰",
+      "expected": [],
+      "type": "unsupported_quantity",
+      "baseline": [],
+      "actual": [],
+      "exact": [],
+      "baselineHit": false,
+      "hit": false
+    }
+  ]
+}

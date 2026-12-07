@@ -1,6 +1,6 @@
-const CACHE = 'canto-iphone-v6-fresh-notes';
+const CACHE = 'canto-iphone-v7-expression-assistant';
 const FILES = [
-  './', './index.html', './app.js', './theme.css', './pwa.js', './personal-store.js', './notebook.js', './phrases.json', './manifest.webmanifest',
+  './', './index.html', './app.js', './theme.css', './pwa.js', './personal-store.js', './notebook.js', './assistant-core.js', './assistant-ui.js', './phrases.json', './manifest.webmanifest',
   './assets/icon-180.png', './assets/icon-192.png', './assets/icon-512.png',
   './assets/asuka-banner-v3.png', './assets/eva-badges-2026.png',
   ...Array.from({length:127}, (_,i)=>`./audio/${i}.m4a`)

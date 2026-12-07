@@ -11,7 +11,12 @@
   }
   function entry(raw){
     if(!raw||typeof raw!=='object'||Array.isArray(raw)||!/^u-[a-zA-Z0-9-]{8,80}$/.test(raw.id)||!kinds.has(raw.kind))throw Error('词条格式不正确，请使用本助手导出的备份。');
-    return {id:raw.id,kind:raw.kind,text:clean(raw.text,300,true),meaning:clean(raw.meaning,500),jyutping:clean(raw.jyutping,1000),category:clean(raw.category,30)||'未分类',note:clean(raw.note,1000),createdAt:clean(raw.createdAt,40),updatedAt:clean(raw.updatedAt,40)};
+    const result={id:raw.id,kind:raw.kind,text:clean(raw.text,300,true),meaning:clean(raw.meaning,500),jyutping:clean(raw.jyutping,1000),category:clean(raw.category,30)||'未分类',note:clean(raw.note,1000),createdAt:clean(raw.createdAt,40),updatedAt:clean(raw.updatedAt,40)};
+    if(raw.origin!=null){
+      const o=raw.origin;if(!o||!['library','ai'].includes(o.source))throw Error('词条来源格式不正确。');
+      result.origin={source:o.source,sourceId:clean(o.sourceId,80),query:clean(o.query,300),model:clean(o.model,100),promptVersion:clean(o.promptVersion,50),generatedAt:clean(o.generatedAt,40),reviewStatus:'unreviewed'};
+    }
+    return result;
   }
   function list(raw){
     if(!Array.isArray(raw)||raw.length>LIMIT)throw Error(`个人词库最多支持 ${LIMIT} 条。`);

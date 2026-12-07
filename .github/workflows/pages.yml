@@ -34,7 +34,9 @@ jobs:
           test -f web/audio/126.m4a
           node --check web/app.js
           node --check web/notebook.js
-          node --test tests/personal-store.test.cjs
+          node --check web/assistant-ui.js
+          node --test tests/*.test.*
+          node evaluation/run.cjs
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload website
