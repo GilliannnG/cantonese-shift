@@ -1,0 +1,63 @@
+{
+  "testQuery": "请帮我补一些纸巾",
+  "result": {
+    "needsClarification": false,
+    "question": "",
+    "candidates": [
+      {
+        "cantonese": "唔該幫我補啲紙巾。",
+        "jyutping": "m4 goi1 bong1 ngo5 bou2 di1 zi2 gan1",
+        "meaning": "麻烦帮我补一些纸巾。",
+        "scenario": "同事沟通",
+        "explanation": "对同事礼貌请求补充少量纸巾，保留“一些”的少量意思。",
+        "uncertainties": [
+          "粤拼和合成读音仍需核对",
+          "‘补’在店内是否指补充库存需按门店习惯确认"
+        ],
+        "checks": {
+          "format": true,
+          "syllableCount": 8,
+          "hanziCount": 8,
+          "countMatches": true,
+          "pronunciationVerified": false
+        },
+        "source": "ai",
+        "reviewStatus": "unreviewed"
+      },
+      {
+        "cantonese": "幫我加啲紙巾吖。",
+        "jyutping": "bong1 ngo5 gaa1 di1 zi2 gan1 aa1",
+        "meaning": "帮我加一些纸巾吧。",
+        "scenario": "同事沟通",
+        "explanation": "较口语的同事间请求，语气轻松，仍保留“一些”。",
+        "uncertainties": [
+          "粤拼和合成读音仍需核对",
+          "‘加’是否适用于门店补纸巾流程需按门店培训确认"
+        ],
+        "checks": {
+          "format": true,
+          "syllableCount": 7,
+          "hanziCount": 7,
+          "countMatches": true,
+          "pronunciationVerified": false
+        },
+        "source": "ai",
+        "reviewStatus": "unreviewed"
+      }
+    ],
+    "provenance": {
+      "source": "ai",
+      "provider": "DeepSeek",
+      "model": "deepseek-flash",
+      "promptVersion": "canto-prompt-1",
+      "generatedAt": "2026-12-07T01:48:53.939Z",
+      "reviewStatus": "unreviewed"
+    },
+    "metrics": {
+      "latencyMs": 1559,
+      "inputTokens": 341,
+      "outputTokens": 218
+    },
+    "requestID": "5a3317a8-09c1-4fb8-b812-c75e7702984b"
+  }
+}

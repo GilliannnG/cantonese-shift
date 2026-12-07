@@ -38,3 +38,9 @@ node --test tests/*.test.*
 参考官方文档：
 - https://developers.cloudflare.com/durable-objects/reference/durable-objects-migrations/
 - https://developers.cloudflare.com/workers/configuration/secrets/
+
+## 已完成真实联调
+
+2026-12-07：密钥已通过 Secret 配置。真实请求“请帮我补一些纸巾”返回 HTTP 200、两条候选，其中“唔該幫我補啲紙巾。”通过格式和音节数量检查。单次后端记录约 1.6 秒，输入 341 / 输出 218 token。这仅是一次连通性样例，不是平均性能、语言准确率或人工审音证明。去标识的响应见 `live-result.json`。
+
+手机首次使用可在已连接的网页“AI 连接设置”中点击“复制手机连接”，将链接留给自己的 iPhone Safari。链接含独立连接口令（不含 DeepSeek Key），不要公开。载入后会从地址栏移除片段；默认只用于本次页面，用户可自行勾选记住连接口令。

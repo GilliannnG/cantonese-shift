@@ -5,6 +5,15 @@
   let corpus=[],revision=0,controller=null,replaceId=null,sessionToken='',events=[];
   const loaded=fetch('phrases.json').then(r=>{if(!r.ok)throw Error();return r.json();}).then(data=>{corpus=data;}).catch(()=>{});
   try{const saved=JSON.parse(localStorage.getItem('canto-ai-connection')||'{}');$('aiEndpoint').value=saved.endpoint||defaultEndpoint;$('aiRemember').checked=!!saved.token;$('aiToken').value=saved.token||'';sessionToken=saved.token||'';}catch{}
+  // A private pairing link carries only this backend's connection token, never a provider key.
+  try{
+    const fragment=location.hash;
+    if(fragment.startsWith('#canto-connect=')){
+      const token=decodeURIComponent(fragment.slice('#canto-connect='.length));
+      history.replaceState(null,'',location.pathname+location.search);
+      if(/^[A-Za-z0-9_-]{24,200}$/.test(token)&&!token.startsWith('sk-')){sessionToken=token;$('aiToken').value=token;$('aiEndpoint').value=defaultEndpoint;$('aiConnectionStatus').textContent='本次连接口令已载入。需要在这台个人设备上长期使用时，可勾选记住并保存。';}
+    }
+  }catch{}
   try{const data=JSON.parse(localStorage.getItem('canto-assistant-events')||'[]');if(Array.isArray(data))events=data.slice(-200);}catch{}
   function record(event,data={}){events.push({at:new Date().toISOString(),event,...data});events=events.slice(-200);try{localStorage.setItem('canto-assistant-events',JSON.stringify(events));}catch{}stats();}
   function stats(){const queries=events.filter(e=>e.event==='lookup').length,generations=events.filter(e=>e.event==='generated'),votes=events.filter(e=>e.event==='feedback');$('askStats').textContent=`本机最近 ${events.length} 条记录：查词 ${queries} 次，成功生成 ${generations.length} 次，保存 ${events.filter(e=>e.event==='saved').length} 次；${votes.length?`有用反馈 ${votes.filter(e=>e.helpful).length} / ${votes.length}`:'尚无有用反馈'}。这些记录不代表语言准确率。`;}
@@ -84,6 +93,14 @@
       if(!response.ok||data.service!=='canto-translate'||data.ready!==true)throw Error('连接已保存，但后端尚未完成密钥和口令配置。');
       $('aiConnectionStatus').textContent='后端已就绪。生成时仍会验证连接口令；本次检查没有调用模型。';
     }catch(error){$('aiConnectionStatus').textContent=error.name==='AbortError'?'连接检查超时。':error instanceof TypeError?'无法连接后端，请检查地址、网络和来源配置。':error.message||'检查连接失败。';}finally{clearTimeout(healthTimeout);}
+  };
+  $('aiCopyLink').onclick=async()=>{
+    try{
+      const config=connection();
+      if(config.endpoint!==defaultEndpoint)throw Error('请为这个助手使用已部署的默认后端，或在手机上手动填写自己的后端地址。');
+      await navigator.clipboard.writeText('https://gilliannng.github.io/cantonese-shift/#canto-connect='+encodeURIComponent(config.token));
+      $('aiConnectionStatus').textContent='手机连接已复制。用 iPhone Safari 打开即可；此链接含连接口令，请只留给自己，不要公开分享。';
+    }catch(error){$('aiConnectionStatus').textContent=error.message||'复制失败，请手动填写后端地址和连接口令。';}
   };
   $('aiDisconnect').onclick=()=>{stopRequest();sessionToken='';$('aiToken').value='';$('aiEndpoint').value='';try{localStorage.removeItem('canto-ai-connection');}catch{}$('aiConnectionStatus').textContent='已清除本机连接信息。';};
   $('askExportStats').onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify({format:'canto-assistant-usage',version:1,events},null,2)],{type:'application/json'}));const link=document.createElement('a');link.href=url;link.download='开口啦-使用记录.json';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);};
