@@ -29,7 +29,7 @@ function reserve(){
 function authorized(value){const a=createHash('sha256').update(value||'').digest(),b=createHash('sha256').update('Bearer '+access).digest();return !!access&&timingSafeEqual(a,b);}
 function json(res,status,payload,headers){res.writeHead(status,{'Content-Type':'application/json;charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff',...headers});res.end(JSON.stringify(payload));}
 async function readJSON(req){let body='';for await(const chunk of req){body+=chunk;if(Buffer.byteLength(body)>4096)throw new APIError(413,'too_large','请求内容过长。');}try{return JSON.parse(body);}catch{throw new APIError(400,'invalid_json','请求不是有效的 JSON。');}}
-http.createServer(async(req,res)=>{
+const server=http.createServer(async(req,res)=>{
   const origin=req.headers.origin;
   if(origin&&!origins.has(origin)){json(res,403,{error:{code:'origin_denied',message:'此网页尚未获准连接这个服务。'}},{});return;}
   const headers=origin?{'Access-Control-Allow-Origin':origin,'Vary':'Origin','Access-Control-Allow-Headers':'Content-Type,Authorization','Access-Control-Allow-Methods':'POST,OPTIONS,GET'}:{};
@@ -51,4 +51,5 @@ http.createServer(async(req,res)=>{
     console.log(JSON.stringify({requestID,status:200,latencyMs:result.metrics.latencyMs,inputTokens:result.metrics.inputTokens,outputTokens:result.metrics.outputTokens,model:result.provenance.model}));
   }catch(error){const status=error instanceof APIError?error.status:500;json(res,status,{error:{code:error instanceof APIError?error.code:'internal_error',message:error instanceof APIError?error.message:'服务暂时无法处理请求。'},requestID},headers);console.log(JSON.stringify({requestID,status,latencyMs:Math.round(performance.now()-started)}));}
   finally{if(active)inflight--;}
-}).listen(port,host,()=>console.log(`Cantonese backend listening at http://${host}:${port}; configured=${!!apiKey&&access.length>=24}`));
+});
+server.listen(port,host,()=>console.log(`Cantonese backend listening at http://${host}:${server.address().port}; configured=${!!apiKey&&access.length>=24}`));
