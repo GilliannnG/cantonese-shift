@@ -47,10 +47,10 @@
   $('askScenario').onchange=()=>{stopRequest();$('askResults').replaceChildren();status('场景已修改，请重新生成。');};
   $('askGenerate').onclick=async()=>{
     const query=$('askQuery').value.trim();if(!query){status('先写下你想表达的话。');return;}
-    stopRequest();const my=revision;
+    stopRequest();const my=revision;let timeout,timedOut=false;
     try{
-      const config=connection();controller=new AbortController();$('askGenerate').disabled=true;$('askCancel').hidden=false;status('正在生成候选表达，通常需要几秒…');
-      const result=await fetch(config.endpoint+'/api/translate',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+config.token},body:JSON.stringify({query,scenario:$('askScenario').value}),signal:AbortSignal.any([controller.signal,AbortSignal.timeout(30000)])});
+      const config=connection();controller=new AbortController();const active=controller;timeout=setTimeout(()=>{timedOut=true;active.abort();},30000);$('askGenerate').disabled=true;$('askCancel').hidden=false;status('正在生成候选表达，通常需要几秒…');
+      const result=await fetch(config.endpoint+'/api/translate',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+config.token},body:JSON.stringify({query,scenario:$('askScenario').value}),signal:controller.signal});
       const payload=await result.json();if(my!==revision)return;
       if(!result.ok)throw Error(payload.error?.message||'AI 服务暂时不可用。');
       // Treat the endpoint response as untrusted: validate again before rendering or saving.
@@ -61,8 +61,8 @@
       render(validated.candidates,provenance,query);
       const metrics=payload.metrics||{};record('generated',{latencyMs:Number(metrics.latencyMs)||0,inputTokens:Number(metrics.inputTokens)||0,outputTokens:Number(metrics.outputTokens)||0});
       status('已生成候选表达，尚未人工核对。先看意思、听合成音，再决定是否保存。');
-    }catch(error){if(my===revision){status(error.name==='AbortError'?'已取消，输入仍保留。':error.name==='TimeoutError'?'生成超时，输入仍保留，可稍后重试。':error.message||'连接失败，请检查后端和网络。');record('generation_failed');}}
-    finally{if(my===revision){controller=null;$('askGenerate').disabled=false;$('askCancel').hidden=true;}}
+    }catch(error){if(my===revision){status(timedOut?'生成超时，输入仍保留，可稍后重试。':error.name==='AbortError'?'已取消，输入仍保留。':error instanceof SyntaxError?'AI 服务返回格式不正确，未展示结果。':error instanceof TypeError?'连接失败，请检查后端和网络。':error.message||'连接失败，请检查后端和网络。');record('generation_failed');}}
+    finally{clearTimeout(timeout);if(my===revision){controller=null;$('askGenerate').disabled=false;$('askCancel').hidden=true;}}
   };
   $('askCancel').onclick=()=>{stopRequest();status('已取消，输入仍保留。');};
   $('askDialog').addEventListener('close',stopRequest);
@@ -74,13 +74,14 @@
     }catch(error){status(error.message);}
   };
   $('aiConnect').onclick=async()=>{
+    const healthController=new AbortController();const healthTimeout=setTimeout(()=>healthController.abort(),10000);
     try{
       const config=connection();sessionToken=config.token;
       localStorage.setItem('canto-ai-connection',JSON.stringify({endpoint:config.endpoint,...($('aiRemember').checked?{token:config.token}:{})}));
-      $('aiConnectionStatus').textContent='正在检查连接…';const response=await fetch(config.endpoint+'/health',{signal:AbortSignal.timeout(10000)});const data=await response.json();
+      $('aiConnectionStatus').textContent='正在检查连接…';const response=await fetch(config.endpoint+'/health',{signal:healthController.signal});const data=await response.json();
       if(!response.ok||data.service!=='canto-translate'||data.ready!==true)throw Error('连接已保存，但后端尚未完成密钥和口令配置。');
       $('aiConnectionStatus').textContent='后端已就绪。生成时仍会验证连接口令；本次检查没有调用模型。';
-    }catch(error){$('aiConnectionStatus').textContent=error.message||'检查连接失败。';}
+    }catch(error){$('aiConnectionStatus').textContent=error.name==='AbortError'?'连接检查超时。':error instanceof TypeError?'无法连接后端，请检查地址、网络和来源配置。':error.message||'检查连接失败。';}finally{clearTimeout(healthTimeout);}
   };
   $('aiDisconnect').onclick=()=>{stopRequest();sessionToken='';$('aiToken').value='';$('aiEndpoint').value='';try{localStorage.removeItem('canto-ai-connection');}catch{}$('aiConnectionStatus').textContent='已清除本机连接信息。';};
   $('askExportStats').onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify({format:'canto-assistant-usage',version:1,events},null,2)],{type:'application/json'}));const link=document.createElement('a');link.href=url;link.download='开口啦-使用记录.json';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);};
