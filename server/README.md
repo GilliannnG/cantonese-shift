@@ -1,6 +1,6 @@
 # DeepSeek 表达助手后端
 
-当前状态：代码和本地测试已完成。尚未部署到公网，未配置真实 DeepSeek API Key，未验证真实模型输出质量。GitHub Pages 只发布前端，不会运行这个 Node 后端。
+当前状态：Cloudflare Workers 版本已部署，见 `cloudflare/README.md`。下面保留 Node 单实例部署说明。真实模型是否已配置、验证，需查看最新部署记录；GitHub Pages 本身只发布前端。
 
 ## 本地启动
 

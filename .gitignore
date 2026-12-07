@@ -3,3 +3,7 @@
 !.env.example
 .runtime/
 node_modules/
+.dev.vars*
+.wrangler/
+cloudflare-build/
+填写DeepSeek密钥.txt

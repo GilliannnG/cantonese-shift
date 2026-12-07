@@ -1,4 +1,4 @@
-const CACHE = 'canto-iphone-v8-expression-assistant';
+const CACHE = 'canto-iphone-v9-cloudflare-backend';
 const FILES = [
   './', './index.html', './app.js', './theme.css', './pwa.js', './personal-store.js', './notebook.js', './assistant-core.js', './assistant-ui.js', './phrases.json', './manifest.webmanifest',
   './assets/icon-180.png', './assets/icon-192.png', './assets/icon-512.png',

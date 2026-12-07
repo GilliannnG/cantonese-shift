@@ -1,8 +1,10 @@
 (() => {
   const $=id=>document.getElementById(id),core=CantoAssistantCore;
+  const defaultEndpoint='https://canto-shift-api.readingroadmapdissertation.workers.dev';
+  $('aiEndpoint').value=defaultEndpoint;
   let corpus=[],revision=0,controller=null,replaceId=null,sessionToken='',events=[];
   const loaded=fetch('phrases.json').then(r=>{if(!r.ok)throw Error();return r.json();}).then(data=>{corpus=data;}).catch(()=>{});
-  try{const saved=JSON.parse(localStorage.getItem('canto-ai-connection')||'{}');$('aiEndpoint').value=saved.endpoint||'';$('aiRemember').checked=!!saved.token;$('aiToken').value=saved.token||'';sessionToken=saved.token||'';}catch{}
+  try{const saved=JSON.parse(localStorage.getItem('canto-ai-connection')||'{}');$('aiEndpoint').value=saved.endpoint||defaultEndpoint;$('aiRemember').checked=!!saved.token;$('aiToken').value=saved.token||'';sessionToken=saved.token||'';}catch{}
   try{const data=JSON.parse(localStorage.getItem('canto-assistant-events')||'[]');if(Array.isArray(data))events=data.slice(-200);}catch{}
   function record(event,data={}){events.push({at:new Date().toISOString(),event,...data});events=events.slice(-200);try{localStorage.setItem('canto-assistant-events',JSON.stringify(events));}catch{}stats();}
   function stats(){const queries=events.filter(e=>e.event==='lookup').length,generations=events.filter(e=>e.event==='generated'),votes=events.filter(e=>e.event==='feedback');$('askStats').textContent=`本机最近 ${events.length} 条记录：查词 ${queries} 次，成功生成 ${generations.length} 次，保存 ${events.filter(e=>e.event==='saved').length} 次；${votes.length?`有用反馈 ${votes.filter(e=>e.helpful).length} / ${votes.length}`:'尚无有用反馈'}。这些记录不代表语言准确率。`;}
