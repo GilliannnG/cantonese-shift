@@ -1,0 +1,35 @@
+{
+  "checkedAt": "2027-01-01",
+  "scope": "香港官方公开餐品和原料名；不认证粤拼、发音或门店内部术语",
+  "sources": [
+    {
+      "url": "https://www.mcdonalds.com.hk/full-menu/",
+      "covers": [
+        "魚柳飽",
+        "脆辣雞腿飽",
+        "板燒雞腿飽",
+        "雙層芝士孖堡",
+        "豬柳蛋漢堡"
+      ]
+    },
+    {
+      "url": "https://www.mcdonalds.com.hk/meal/gcb/",
+      "covers": [
+        "板燒雞醬",
+        "雞扒"
+      ]
+    },
+    {
+      "url": "https://www.mcdonalds.com.hk/product/filet-o-fish/",
+      "covers": [
+        "沙律醬"
+      ]
+    },
+    {
+      "url": "https://www.mcdonalds.com.hk/press-release/mcspicy_upgrade",
+      "covers": [
+        "羅馬生菜"
+      ]
+    }
+  ]
+}
