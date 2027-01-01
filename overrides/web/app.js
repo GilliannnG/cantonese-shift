@@ -2,7 +2,8 @@ const $=id=>document.getElementById(id);
 let phrases=[],view='all',category='全部',current=null,playing=false,practiceItems=[],practiceIndex=0;
 function readSet(key){try{const data=JSON.parse(localStorage.getItem(key)||'[]');return new Set(Array.isArray(data)?data:[])}catch{return new Set()}}
 let saved=readSet('canto-saved'),done=readSet('canto-done');
-const menuCategories=new Set(['汉堡餐品','鸡类小食','早餐餐品','饮品','甜品','酱料配料','点餐搭配']);
+const kitchenCategories=new Set(['后厨沟通','后厨报数','补料交接','制作确认','炸炉煎炉','配方原料','后厨设备','后厨清洁']);
+const menuCategories=new Set(['汉堡餐品','鸡类小食','早餐餐品','饮品','甜品','酱料配料','点餐搭配','配方原料']);
 const traditional='賣該飲單點飯餐張幫個啲嘢還廣東話學緊係嚟唔蔥醬紙條樂號碼齊熱現達請確認這開關聽說錢';
 const simplified='卖该饮单点饭餐张帮个啲嘢还广东话学紧系嚟唔葱酱纸条乐号码齐热现达请确认这开关听说钱';
 const searchCharacters={'魚':'鱼','麥':'麦','雞':'鸡','樂':'乐','雙':'双','層':'层','豬':'猪','燒':'烧','餅':'饼','凍':'冻','熱':'热','檸':'柠','蘋':'苹','醬':'酱','轉':'转','鹽':'盐','蓋':'盖','無':'无','錢':'钱','盤':'盘','飽':'堡','包':'堡'};
@@ -46,13 +47,14 @@ function stop(){halt();$('nowStatus').textContent='已停止，随时可以重�
 function render(){
   const all=allRows();
   $('savedCount').textContent=saved.size;$('doneCount').textContent=done.size;
+  $('kitchenCount').textContent=phrases.filter(p=>kitchenCategories.has(p[0])).length;
   $('personalCount').textContent=CantoNotebook.entries.length;
   $('libraryCount').textContent=phrases.length;$('menuCount').textContent=phrases.filter(p=>menuCategories.has(p[0])).length;
-  $('viewTitle').textContent=({all:'常用语库',menu:'麦当劳餐品',personal:'我的词库',saved:'我的收藏',done:'已经学会'})[view];
-  $('viewHelp').textContent=view==='personal'?'随手记一句就好，其他以后再补。':'点击句子听音；个人记录也可在搜索中找到。';
+  $('viewTitle').textContent=({all:'常用语库',kitchen:'后厨上岗',menu:'麦当劳餐品',personal:'我的词库',saved:'我的收藏',done:'已经学会'})[view];
+  $('viewHelp').textContent=view==='kitchen'?'先学同事沟通、报数和制作确认；配方、缩写及设备设置按门店培训核对。':view==='personal'?'随手记一句就好，其他以后再补。':'点击句子听音；个人记录也可在搜索中找到。';
   $('notebookTools').hidden=view!=='personal';
   document.querySelectorAll('.nav').forEach(e=>e.classList.toggle('active',e.dataset.view===view));
-  const source=all.filter(({p,id,note})=>view==='personal'?!!note:view==='menu'?!note&&menuCategories.has(p[0]):view==='saved'?saved.has(id):view==='done'?done.has(id):!note);
+  const source=all.filter(({p,id,note})=>view==='personal'?!!note:view==='kitchen'?!note&&kitchenCategories.has(p[0]):view==='menu'?!note&&menuCategories.has(p[0]):view==='saved'?saved.has(id):view==='done'?done.has(id):!note);
   const cats=['全部',...(view==='personal'?[]:['上岗必备']),...new Set(source.map(({p})=>p[0]))];
   if(!cats.includes(category))category='全部';
   $('filters').replaceChildren(...cats.map(c=>{const b=document.createElement('button');b.className='chip'+(category===c?' active':'');b.textContent=c;b.setAttribute('aria-pressed',String(category===c));b.onclick=()=>{category=c;render()};return b}));

@@ -1,9 +1,9 @@
-const CACHE = 'canto-iphone-v10-cloudflare-connect';
+const CACHE = 'canto-iphone-v11-kitchen-library';
 const FILES = [
   './', './index.html', './app.js', './theme.css', './pwa.js', './personal-store.js', './notebook.js', './assistant-core.js', './assistant-ui.js', './phrases.json', './manifest.webmanifest',
   './assets/icon-180.png', './assets/icon-192.png', './assets/icon-512.png',
   './assets/asuka-banner-v3.png', './assets/eva-badges-2026.png',
-  ...Array.from({length:127}, (_,i)=>`./audio/${i}.m4a`)
+  ...Array.from({length:213}, (_,i)=>`./audio/${i}.m4a`)
 ];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES.map(url => new Request(url, {cache:'reload'})))).then(() => self.skipWaiting()));
@@ -62,6 +62,6 @@ self.addEventListener('message', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
     const complete = (await Promise.all(FILES.map(file => cache.match(file)))).every(Boolean);
-    event.ports[0]?.postMessage({ready:complete,phrases:127});
+    event.ports[0]?.postMessage({ready:complete,phrases:213});
   })());
 });

@@ -39,7 +39,7 @@ def download(path):
 if not (target / 'index.html').exists():
     download('phrases.json')
 phrases = json.loads((target / 'phrases.json').read_text())
-assert len(phrases) == 127, 'Unexpected library version'
+assert len(phrases) >= 127, 'Unexpected library version'
 files = ['index.html', 'app.js', 'theme.css', 'pwa.js', 'sw.js', 'manifest.webmanifest',
          'assets/asuka-banner-v2.png', 'assets/eva-badges-2026.png',
          'assets/icon-180.png', 'assets/icon-192.png', 'assets/icon-512.png']
@@ -70,6 +70,21 @@ for source in pathlib.Path('overrides/web').rglob('*'):
         destination = target / source.relative_to('overrides/web')
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(source, destination)
+# New audio is shipped as a text-safe bundle; existing numeric IDs stay stable.
+bundle = pathlib.Path('overrides/kitchen-audio.json')
+if bundle.is_file():
+    import base64, hashlib
+    for name, item in json.loads(bundle.read_text()).items():
+        if not re.fullmatch(r'audio/[0-9]+\.m4a', name):
+            raise ValueError('Unsafe audio member')
+        body = base64.b64decode(item['base64'], validate=True)
+        if hashlib.sha256(body).hexdigest() != item['sha256'] or len(body) < 1500:
+            raise ValueError('Invalid audio bundle')
+        (target / name).parent.mkdir(parents=True, exist_ok=True)
+        (target / name).write_bytes(body)
+phrases = json.loads((target / 'phrases.json').read_text())
+for index in range(len(phrases)):
+    assert (target / f'audio/{index}.m4a').stat().st_size > 1500
 (target / '.nojekyll').touch()
 with zipfile.ZipFile(target / 'source.zip', 'w', zipfile.ZIP_DEFLATED) as archive:
     for file in target.rglob('*'):
