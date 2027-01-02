@@ -1,8 +1,8 @@
-const CACHE = 'canto-iphone-v12-hk-kitchen-names';
+const CACHE = 'canto-iphone-v13-hand-detail';
 const FILES = [
   './', './index.html', './app.js', './theme.css', './pwa.js', './personal-store.js', './notebook.js', './assistant-core.js', './assistant-ui.js', './phrases.json', './manifest.webmanifest',
   './assets/icon-180.png', './assets/icon-192.png', './assets/icon-512.png',
-  './assets/asuka-banner-v3.png', './assets/eva-badges-2026.png',
+  './assets/asuka-banner-v4.png', './assets/eva-badges-2026.png',
   ...Array.from({length:216}, (_,i)=>`./audio/${i}.m4a`)
 ];
 self.addEventListener('install', event => {

@@ -1,0 +1,9 @@
+{
+  "asset": "dist/assets/asuka-banner-v4.png",
+  "tool": "Built-in image_gen",
+  "reference": "McDonald’s × EVA 2026 character card: Asuka winter outfit",
+  "disclosure": "AI theme artwork, not an official campaign banner",
+  "prompt_file": "banner-prompt.txt",
+  "edit": "Shorten thumb, correct first web space, four curled finger proportions and neutral wrist/sleeve connection.",
+  "edit_prompt_file": "banner-hands-v4-prompt.txt"
+}
